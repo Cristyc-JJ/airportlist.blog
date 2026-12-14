@@ -1,0 +1,108 @@
+---
+interface Props {
+  title: string;
+  category: string;
+  compact?: boolean;
+}
+
+const { title, category, compact = false } = Astro.props;
+
+const paletteMap: Record<string, { a: string; b: string; tag: string }> = {
+  支柱指南: { a: '#1A6BFF', b: '#65D9E8', tag: 'PILLAR // ATLAS' },
+  品牌评测: { a: '#398CFF', b: '#7E96FF', tag: 'BRAND // REVIEW' },
+  对比与选购: { a: '#0E9BB5', b: '#398CFF', tag: 'COMPARE // GUIDE' },
+  机场选购: { a: '#398CFF', b: '#65D9E8', tag: 'ATLAS // GUIDE' },
+  线路与协议: { a: '#1A6BFF', b: '#7E96FF', tag: 'PROTOCOL // CORE' },
+  客户端教程: { a: '#0E9BB5', b: '#65D9E8', tag: 'CLIENT // SETUP' },
+  故障排查: { a: '#398CFF', b: '#43B8E8', tag: 'DIAGNOSTIC // FIX' },
+  梯子与VPN: { a: '#4C7EFF', b: '#65D9E8', tag: 'VPN // NETWORK' },
+};
+
+const theme = paletteMap[category] ?? paletteMap['机场选购'];
+---
+
+<div class={`article-cover ${compact ? 'is-compact' : ''}`} style={`--cov-a:${theme.a};--cov-b:${theme.b};`}>
+  <svg class="cover-bg-svg" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={`cg-${category}`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color={theme.a} stop-opacity="0.18"/>
+        <stop offset="100%" stop-color={theme.b} stop-opacity="0.22"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="180" fill={`url(#cg-${category})`}/>
+    <circle cx="330" cy="40" r="68" stroke={theme.a} stroke-opacity="0.24" stroke-width="1.2" fill="none"/>
+    <circle cx="330" cy="40" r="42" stroke={theme.b} stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+    <path d="M24 148 Q 140 80, 260 118 T 388 46" stroke={theme.a} stroke-opacity="0.45" stroke-width="1.6" fill="none"/>
+    <circle cx="260" cy="118" r="3.5" fill={theme.a}/>
+    <circle cx="388" cy="46" r="3.5" fill={theme.b}/>
+  </svg>
+  <div class="cover-content">
+    <span class="cover-code">{theme.tag}</span>
+    <span class="cover-cat">{category}</span>
+    {!compact && <div class="cover-title">{title}</div>}
+  </div>
+</div>
+
+<style>
+  .article-cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(57, 140, 255, 0.18);
+    background: #FFFFFF;
+    min-height: 148px;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px 20px;
+  }
+
+  .article-cover.is-compact {
+    min-height: 88px;
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .cover-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .cover-code {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--brand-electric);
+    letter-spacing: 0.06em;
+  }
+
+  .cover-cat {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--text-heading);
+    border: 1px solid rgba(57, 140, 255, 0.2);
+  }
+
+  .cover-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    line-height: 1.35;
+  }
+</style>

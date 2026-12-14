@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/ArticleCover.astro';
+
+const all = await getCollection('articles');
+const categories = ['支柱指南', '品牌评测', '对比与选购', '机场选购', '线路与协议', '客户端教程', '故障排查', '梯子与VPN'] as const;
+---
+
+<BaseLayout
+  title="机场知识百科：IPLC/IEPL线路、代理协议、订阅机制与全站文章库｜2026-2027机场清单"
+  description="系统整理的机场知识百科：包含 Shadowsocks、Trojan、VLESS、REALITY、Hysteria2 协议解析、IPLC/IEPL/BGP 线路科普与全部 25 篇原创文章索引。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '网络知识', url: '/airport-knowledge/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><span>机场知识百科</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 技术文档与知识图谱</span>
+      <h1 style="margin:12px 0 10px;">机场知识百科与网络技术中心</h1>
+      <p style="margin:0 0 16px;max-width:74ch;">
+        从机场订阅原理、流量倍率计算、IPLC/IEPL/BGP 专线差异到主流代理协议与故障排查，按专题分类检索全站原创知识文章。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/clash-guide/" class="btn btn-secondary btn-sm">客户端教程专题</a>
+        <a href="/troubleshooting/" class="btn btn-secondary btn-sm">故障排查专题</a>
+        <a href="/search/" class="btn btn-primary btn-sm">站内关键词搜索</a>
+      </div>
+    </div>
+
+    {categories.map((cat) => {
+      const list = all.filter((a) => a.data.category === cat);
+      if (list.length === 0) return null;
+      return (
+        <section style="margin-bottom:42px;">
+          <h2 style="margin-bottom:16px;">{cat}（{list.length} 篇）</h2>
+          <div class="kb-grid">
+            {list.map((a) => (
+              <article class="surface-card kb-card">
+                <ArticleCover title={a.data.title} category={a.data.category} compact={true} />
+                <h3 style="margin:0;font-size:1.02rem;">
+                  <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+                </h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);flex:1;">{a.data.description}</p>
+                <a href={`/articles/${a.id}/`} style="font-weight:700;font-size:0.86rem;">阅读全文 →</a>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>
+
+<style>
+  .kb-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 720px) { .kb-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .kb-grid { grid-template-columns: repeat(3, 1fr); } }
+  .kb-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+</style>

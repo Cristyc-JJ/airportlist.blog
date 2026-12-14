@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { BRANDS, FEATURED_BRAND } from '@/data/brands';
+---
+
+<BaseLayout
+  title="2026-2027梯子推荐：稳定梯子、便宜梯子与电脑/手机全平台选购指南｜2026-2027机场清单"
+  description="2026-2027 梯子推荐专题：涵盖稳定梯子、便宜梯子、手机梯子与电脑梯子选购标准，解析 Clash 梯子订阅使用流程与 12 家品牌对比。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '梯子推荐', url: '/tizi-recommendation/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><span>梯子推荐</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 2026-2027 梯子选购指南</span>
+      <h1 style="margin:12px 0 10px;">2026-2027 梯子推荐：稳定、便宜、全平台可用方案</h1>
+      <p style="margin:0 0 16px;max-width:74ch;">
+        日常搜索“梯子推荐”“稳定梯子”“手机梯子”或“电脑梯子”时，本质上是在寻找支持多平台客户端（Clash Verge Rev / Shadowrocket / FlClash）的跨境代理订阅服务。综合专线稳定性与 1x 倍率透明度，首推 <strong>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</strong>。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/brands/edgenova/" class="btn btn-primary btn-sm">查看主推：边缘节点</a>
+        <a href="/clash-guide/" class="btn btn-secondary btn-sm">电脑 / 手机梯子软件教程</a>
+        <a href="/cheap-airport/" class="btn btn-secondary btn-sm">¥15 起便宜梯子筛选</a>
+      </div>
+    </div>
+
+    <div class="tizi-grid">
+      <div class="surface-card tizi-box">
+        <h2>电脑梯子（Windows / macOS）</h2>
+        <p>桌面端推荐使用开源免费的 <strong>Clash Verge Rev</strong> 或 <strong>FlClash</strong>，开启规则分流后不影响微信、网盘与国内办公网站速度。</p>
+        <a href="/articles/windows-airport-setup-guide/" class="btn btn-secondary btn-sm">查看 Windows 教程 →</a>
+      </div>
+      <div class="surface-card tizi-box">
+        <h2>手机梯子（iPhone / Android）</h2>
+        <p>iOS 端使用 <strong>Shadowrocket（小火箭）</strong> 或 <strong>Stash</strong>；Android 端推荐 <strong>FlClash</strong> 或 <strong>v2rayNG</strong>，导入订阅即可使用。</p>
+        <a href="/articles/iphone-airport-setup-guide/" class="btn btn-secondary btn-sm">查看 iPhone 教程 →</a>
+      </div>
+      <div class="surface-card tizi-box">
+        <h2>稳定梯子怎么选？</h2>
+        <p>优先选择 IPLC / IEPL 跨境专线且不限设备数的品牌（如边缘节点、极连云、速界），避开无保障的免费梯子软件。</p>
+        <a href="/stable-airport/" class="btn btn-secondary btn-sm">查看稳定专线清单 →</a>
+      </div>
+    </div>
+
+    <section class="section-block">
+      <h2 style="margin-bottom:16px;">梯子订阅品牌价格速查（12 家核验清单）</h2>
+      <div class="table-wrap">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>最低月付</th>
+              <th>优惠码</th>
+              <th>线路类型</th>
+              <th>支持设备</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => (
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                    <BrandLogo src={b.logo} alt={b.name} size="sm" />
+                    <a href={`/brands/${b.slug}/`} style="font-weight:700;color:var(--text-heading);">{b.name}</a>
+                  </div>
+                </td>
+                <td>¥{b.minMonthlyPrice}/月起</td>
+                <td>{b.couponCode ? <code class="code-chip">{b.couponCode}</code> : '—'}</td>
+                <td>{b.lineType}</td>
+                <td>{b.devices.join(' / ')}</td>
+                <td><a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm">查看详情</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tizi-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 768px) { .tizi-grid { grid-template-columns: repeat(3, 1fr); } }
+  .tizi-box { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .tizi-box h2 { margin: 0; font-size: 1.12rem; }
+  .tizi-box p { margin: 0; font-size: 0.9rem; color: var(--text-muted); flex: 1; }
+</style>

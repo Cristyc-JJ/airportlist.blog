@@ -1,0 +1,399 @@
+---
+import { BRANDS } from '@/data/brands';
+
+const brandsLite = JSON.stringify(
+  BRANDS.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    englishName: b.englishName,
+    lineType: b.lineType,
+    minMonthlyPrice: b.minMonthlyPrice,
+    discountedMonthlyPrice: b.discountedMonthlyPrice,
+    monthlyTrafficMinGb: b.monthlyTrafficMinGb,
+    hasOnetime: b.plans.some((p) => p.oneTimePrice !== null),
+    hasAnnualPromo: Boolean(b.annualPromoLabel),
+    isUnlimited: b.deviceLimit.includes('不限'),
+    supportsHost: b.devices.includes('PS/Xbox'),
+    couponCode: b.couponCode,
+    registerUrl: b.registerUrl,
+    isFeatured: b.isFeatured,
+  }))
+);
+---
+
+<section class="tools-hub" id="interactive-tools">
+  <div class="section-header">
+    <span class="atlas-eyebrow"><span class="atlas-dot"></span> 实用交互工具中心</span>
+    <h2 class="section-title">价格计算 · 流量估算 · 资料匹配与客户端指南</h2>
+    <p class="section-desc">
+      所有工具均基于可核验的套餐数学计算与公开资料匹配，不生成虚假性能排名。
+    </p>
+  </div>
+
+  <div class="tools-grid">
+    <!-- Tool 1: 套餐价格计算器 -->
+    <div class="tool-card surface-card">
+      <h3 class="tool-title">1. 套餐价格计算器</h3>
+      <p class="tool-sub">输入套餐标价、折扣与周期，自动核算月均成本、年度实际支出与每 GB 成本。</p>
+      <div class="tool-form">
+        <label>
+          <span>套餐标价（¥）</span>
+          <input type="number" id="calcPrice" value="22" min="1" step="0.1" />
+        </label>
+        <label>
+          <span>计费周期</span>
+          <select id="calcCycle">
+            <option value="1">月付（1 个月）</option>
+            <option value="3">季付（3 个月）</option>
+            <option value="6">半年付（6 个月）</option>
+            <option value="12">年付（12 个月）</option>
+          </select>
+        </label>
+        <label>
+          <span>每月流量（GB）</span>
+          <input type="number" id="calcGb" value="120" min="1" step="10" />
+        </label>
+        <label>
+          <span>优惠折扣（如 0.8 = 8折，1 = 无折扣）</span>
+          <input type="number" id="calcDiscount" value="0.8" min="0.1" max="1" step="0.05" />
+        </label>
+      </div>
+      <div class="tool-result" id="calcOutput">
+        <div><span>折后实付：</span><strong id="resPaid">¥17.60</strong></div>
+        <div><span>折合月均：</span><strong id="resMonthly">¥17.60/月</strong></div>
+        <div><span>年度等效支出：</span><strong id="resAnnual">¥211.20/年</strong></div>
+        <div><span>每 GB 成本：</span><strong id="resPerGb">¥0.147/GB</strong></div>
+      </div>
+    </div>
+
+    <!-- Tool 2: 流量需求估算器 -->
+    <div class="tool-card surface-card">
+      <h3 class="tool-title">2. 月度流量需求估算器</h3>
+      <p class="tool-sub">根据日常网页/AI、高清视频与开发下载强度估算每月所需流量配额。</p>
+      <div class="tool-form">
+        <label>
+          <span>每天网页浏览与 AI 对话（小时）</span>
+          <input type="number" id="trafWeb" value="3" min="0" max="24" step="0.5" />
+        </label>
+        <label>
+          <span>每周 1080P/4K 流媒体观看（小时）</span>
+          <input type="number" id="trafVideo" value="6" min="0" max="100" step="1" />
+        </label>
+        <label>
+          <span>每月代码/镜像/大文件下载（GB）</span>
+          <input type="number" id="trafDl" value="20" min="0" step="5" />
+        </label>
+        <label>
+          <span>流媒体画质偏好</span>
+          <select id="trafQuality">
+            <option value="1.5">1080P 高清（约 1.5GB/小时）</option>
+            <option value="4.5" selected>4K 超清（约 4.5GB/小时）</option>
+          </select>
+        </label>
+      </div>
+      <div class="tool-result">
+        <div><span>估算月度总流量：</span><strong id="resTrafTotal">约 142 GB/月</strong></div>
+        <div><span>建议套餐档位：</span><strong id="resTrafTier">120GB–200GB/月 档位</strong></div>
+      </div>
+    </div>
+
+    <!-- Tool 3: 机场选购助手 -->
+    <div class="tool-card surface-card">
+      <h3 class="tool-title">3. 机场资料匹配助手</h3>
+      <p class="tool-sub">按您的预算上限、付款方式与核心场景筛选符合公开资料的品牌条目。</p>
+      <div class="tool-form">
+        <label>
+          <span>月付预算上限</span>
+          <select id="wizBudget">
+            <option value="18">¥18/月以内</option>
+            <option value="22" selected>¥22/月以内</option>
+            <option value="30">¥25–¥30/月</option>
+          </select>
+        </label>
+        <label>
+          <span>首选计费类型</span>
+          <select id="wizCycle">
+            <option value="monthly" selected>常规月付主力</option>
+            <option value="onetime">不限时一次性备用</option>
+            <option value="annual">限时轻量年付</option>
+          </select>
+        </label>
+        <label>
+          <span>线路偏好</span>
+          <select id="wizLine">
+            <option value="any" selected>全部可核验线路</option>
+            <option value="IPLC">全线 IPLC 专线</option>
+            <option value="IEPL">IEPL 专线</option>
+          </select>
+        </label>
+      </div>
+      <div class="tool-result" id="wizOutput"></div>
+    </div>
+
+    <!-- Tool 4: 客户端选择指南 -->
+    <div class="tool-card surface-card">
+      <h3 class="tool-title">4. 客户端选择指南</h3>
+      <p class="tool-sub">选择您的常用操作系统，获取适配 2026-2027 现代协议（Mihomo/VLESS/Hysteria2）的客户端入口。</p>
+      <div class="os-pills" role="group" aria-label="操作系统选择">
+        <button type="button" class="os-pill is-active" data-os="windows">Windows</button>
+        <button type="button" class="os-pill" data-os="macos">macOS</button>
+        <button type="button" class="os-pill" data-os="ios">iOS / iPadOS</button>
+        <button type="button" class="os-pill" data-os="android">Android</button>
+      </div>
+      <div class="tool-result" id="osOutput"></div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ brandsLite }}>
+  const brands = JSON.parse(brandsLite);
+
+  // 1. Price Calculator
+  const calcPrice = document.getElementById('calcPrice');
+  const calcCycle = document.getElementById('calcCycle');
+  const calcGb = document.getElementById('calcGb');
+  const calcDiscount = document.getElementById('calcDiscount');
+
+  function updateCalc() {
+    const p = Number(calcPrice?.value || 0);
+    const m = Number(calcCycle?.value || 1);
+    const gb = Number(calcGb?.value || 1);
+    const d = Number(calcDiscount?.value || 1);
+    const paid = p * d;
+    const monthly = paid / m;
+    const annual = monthly * 12;
+    const perGb = monthly / gb;
+    const set = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    set('resPaid', `¥${paid.toFixed(2)}`);
+    set('resMonthly', `¥${monthly.toFixed(2)}/月`);
+    set('resAnnual', `¥${annual.toFixed(2)}/年`);
+    set('resPerGb', `¥${perGb.toFixed(3)}/GB`);
+  }
+  [calcPrice, calcCycle, calcGb, calcDiscount].forEach((el) => el?.addEventListener('input', updateCalc));
+  updateCalc();
+
+  // 2. Traffic Estimator
+  const trafWeb = document.getElementById('trafWeb');
+  const trafVideo = document.getElementById('trafVideo');
+  const trafDl = document.getElementById('trafDl');
+  const trafQuality = document.getElementById('trafQuality');
+
+  function updateTraffic() {
+    const webGb = Number(trafWeb?.value || 0) * 0.25 * 30;
+    const vidGb = Number(trafVideo?.value || 0) * Number(trafQuality?.value || 1.5) * 4.3;
+    const dlGb = Number(trafDl?.value || 0);
+    const total = Math.round(webGb + vidGb + dlGb);
+    let tier = '50GB–100GB/月 轻量档位';
+    if (total > 100 && total <= 220) tier = '120GB–220GB/月 标准档位';
+    else if (total > 220 && total <= 500) tier = '300GB–500GB/月 大流量档位';
+    else if (total > 500) tier = '600GB–1TB/月 重度多端档位';
+    const elTotal = document.getElementById('resTrafTotal');
+    const elTier = document.getElementById('resTrafTier');
+    if (elTotal) elTotal.textContent = `约 ${total} GB/月`;
+    if (elTier) elTier.textContent = tier;
+  }
+  [trafWeb, trafVideo, trafDl, trafQuality].forEach((el) => {
+    el?.addEventListener('input', updateTraffic);
+    el?.addEventListener('change', updateTraffic);
+  });
+  updateTraffic();
+
+  // 3. Brand Matcher
+  const wizBudget = document.getElementById('wizBudget');
+  const wizCycle = document.getElementById('wizCycle');
+  const wizLine = document.getElementById('wizLine');
+  const wizOut = document.getElementById('wizOutput');
+
+  function updateWizard() {
+    if (!wizOut) return;
+    const budget = Number(wizBudget?.value || 22);
+    const cycle = wizCycle?.value || 'monthly';
+    const line = wizLine?.value || 'any';
+
+    const matched = brands.filter((b) => {
+      const effectivePrice = b.discountedMonthlyPrice ?? b.minMonthlyPrice;
+      if (cycle === 'monthly' && effectivePrice > budget) return false;
+      if (cycle === 'onetime' && !b.hasOnetime) return false;
+      if (cycle === 'annual' && !b.hasAnnualPromo) return false;
+      if (line !== 'any' && b.lineType !== line) return false;
+      return true;
+    });
+
+    if (matched.length === 0) {
+      wizOut.innerHTML = '<div>当前条件组合暂无完全匹配项，建议放宽预算或选择“全部可核验线路”。</div>';
+      return;
+    }
+
+    wizOut.innerHTML = matched
+      .slice(0, 4)
+      .map(
+        (b) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(57,140,255,0.14);">
+          <span><strong>${b.name}</strong>${b.isFeatured ? '（主推）' : ''} · ${b.lineType} · ¥${b.minMonthlyPrice}/月起</span>
+          <a href="/brands/${b.slug}/" style="font-weight:600;white-space:nowrap;">查看档案 →</a>
+        </div>
+      `
+      )
+      .join('');
+  }
+  [wizBudget, wizCycle, wizLine].forEach((el) => el?.addEventListener('change', updateWizard));
+  updateWizard();
+
+  // 4. Client Guide
+  const osPills = document.querySelectorAll('.os-pill');
+  const osOutput = document.getElementById('osOutput');
+  const osData = {
+    windows: {
+      primary: 'Clash Verge Rev（Mihomo 内核）',
+      alt: 'FlClash / v2rayN',
+      note: '推荐开启规则模式（Rule）或 TUN 模式，支持 SS/Trojan/VLESS/Hysteria2 全协议。',
+      link: '/articles/clash-verge-rev-guide/',
+    },
+    macos: {
+      primary: 'Clash Verge Rev（macOS Apple Silicon / Intel）',
+      alt: 'Stash / Mihomo Party',
+      note: '支持系统代理与增强模式，适合开发终端、Docker 与 AI 客户端稳定分流。',
+      link: '/clash-guide/',
+    },
+    ios: {
+      primary: 'Shadowrocket（小火箭）',
+      alt: 'Stash（支持 Clash 配置文件）',
+      note: '需使用非大陆区 Apple ID 在 App Store 下载，支持一键扫码或 URL 导入订阅。',
+      link: '/articles/shadowrocket-ios-guide/',
+    },
+    android: {
+      primary: 'FlClash / Clash Meta for Android',
+      alt: 'v2rayNG / Hiddify',
+      note: '安装后关闭省电后台限制，开启“本地 VPN”模式即可接管全机流量。',
+      link: '/articles/android-airport-client-guide/',
+    },
+  };
+
+  function renderOs(os) {
+    if (!osOutput) return;
+    const item = osData[os] || osData.windows;
+    osOutput.innerHTML = `
+      <div><span>主力推荐：</span><strong>${item.primary}</strong></div>
+      <div><span>备选客户端：</span><strong>${item.alt}</strong></div>
+      <div style="font-size:0.84rem;color:#5C7293;margin-top:4px;">${item.note}</div>
+      <div style="margin-top:8px;"><a href="${item.link}" style="font-weight:700;">阅读完整图文教程 →</a></div>
+    `;
+  }
+
+  osPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      osPills.forEach((p) => p.classList.remove('is-active'));
+      pill.classList.add('is-active');
+      renderOs(pill.getAttribute('data-os') || 'windows');
+    });
+  });
+  renderOs('windows');
+</script>
+
+<style>
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 860px) {
+    .tools-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tool-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .tool-title {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .tool-sub {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .tool-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 520px) {
+    .tool-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .tool-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .tool-form input,
+  .tool-form select {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(57, 140, 255, 0.22);
+    background: var(--bg-glacier);
+    color: var(--text-heading);
+    font-family: inherit;
+    font-size: 0.9rem;
+    min-height: 40px;
+  }
+
+  .tool-result {
+    margin-top: auto;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(57, 140, 255, 0.06), rgba(101, 217, 232, 0.09));
+    border: 1px solid rgba(57, 140, 255, 0.18);
+    display: grid;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .tool-result strong {
+    color: var(--brand-electric);
+  }
+
+  .os-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .os-pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(57, 140, 255, 0.22);
+    background: #FFFFFF;
+    color: var(--text-heading);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 38px;
+  }
+
+  .os-pill.is-active {
+    background: var(--grad-btn);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+</style>

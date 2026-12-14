@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { BRANDS, FEATURED_BRAND } from '@/data/brands';
+
+const stableBrands = BRANDS.filter((b) => b.lineType === 'IPLC' || b.lineType === 'IEPL');
+---
+
+<BaseLayout
+  title="2026-2027稳定机场推荐：晚高峰低丢包 IPLC/IEPL 专线机场指南｜2026-2027机场清单"
+  description="针对晚高峰稳定性、AI 工具与 4K 流媒体需求整理的稳定机场推荐：重点推荐全线 IPLC 专线边缘节点，附 1x 倍率与双入口冗余品牌参考。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场推荐', url: '/airport-recommendation/' },
+    { name: '稳定机场推荐', url: '/stable-airport/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/airport-recommendation/">机场推荐</a><span>/</span><span>稳定机场推荐</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 晚高峰低抖动 · AI & 4K</span>
+      <h1 style="margin:12px 0 10px;">2026-2027 稳定机场推荐指南</h1>
+      <p style="margin:0 0 16px;max-width:74ch;">
+        判断机场是否稳定的核心在于跨境段是否避开公网国际出口拥堵（IPLC / IEPL 专线）、是否具备多入口冗余以及流量倍率是否透明。全站主推可优先参考全线 IPLC 1x 倍率的 <strong>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</strong>。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/brands/edgenova/" class="btn btn-primary btn-sm">查看主推：边缘节点</a>
+        <a href="/articles/stable-airport-metrics/" class="btn btn-secondary btn-sm">稳定机场核心指标科普</a>
+        <a href="/articles/evening-peak-airport-slowdown/" class="btn btn-secondary btn-sm">晚高峰卡顿成因解析</a>
+      </div>
+    </div>
+
+    <div class="stable-grid">
+      {stableBrands.map((b) => (
+        <article class={`surface-card stable-card ${b.isFeatured ? 'is-featured' : ''}`}>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <BrandLogo src={b.logo} alt={b.name} size="md" />
+            <div>
+              <h2 style="margin:0;font-size:1.1rem;">
+                <a href={`/brands/${b.slug}/`}>{b.code} {b.name}</a>
+              </h2>
+              <div style="font-size:0.82rem;color:var(--brand-electric);font-weight:600;">{b.lineLabel}</div>
+            </div>
+          </div>
+          <p style="margin:0 0 12px;font-size:0.88rem;color:var(--text-muted);">{b.summary}</p>
+          <div style="display:flex;gap:10px;margin-top:auto;">
+            <a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm">品牌档案</a>
+            <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">官网注册 ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .stable-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 720px) { .stable-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .stable-grid { grid-template-columns: repeat(3, 1fr); } }
+  .stable-card { padding: 20px; display: flex; flex-direction: column; }
+  .stable-card.is-featured { border-color: rgba(26, 107, 255, 0.4); background: linear-gradient(180deg, #fff, #f2f7ff); }
+</style>

@@ -1,0 +1,494 @@
+---
+---
+
+<div class="hero-atlas-stage" id="heroAtlasStage">
+  <div class="atlas-halo" aria-hidden="true"></div>
+  <div class="atlas-grid-ring ring-outer" aria-hidden="true"></div>
+  <div class="atlas-grid-ring ring-inner" aria-hidden="true"></div>
+
+  <canvas
+    id="atlasGlobeCanvas"
+    class="atlas-canvas"
+    width="460"
+    height="460"
+    aria-label="可拖拽旋转的 3D 全球节点星图"
+  ></canvas>
+
+  <div class="holo-card holo-card-top" aria-hidden="true">
+    <span class="holo-dot"></span>
+    <div>
+      <div class="holo-label">主推航站中枢</div>
+      <div class="holo-val">边缘节点 · 全线 IPLC</div>
+    </div>
+  </div>
+
+  <div class="holo-card holo-card-bottom" aria-hidden="true">
+    <span class="holo-chip">1x</span>
+    <div>
+      <div class="holo-label">全球节点矩阵</div>
+      <div class="holo-val">12 家品牌 · 透明核验</div>
+    </div>
+  </div>
+
+  <div class="holo-coord" id="holoCoordBadge" aria-hidden="true">
+    <span class="coord-pulse"></span>
+    <span id="holoCoordText">ROT // 35.6° N · 拖拽可旋转</span>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('atlasGlobeCanvas') as HTMLCanvasElement | null;
+  const coordText = document.getElementById('holoCoordText');
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = 460;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = 144;
+
+      // Fibonacci sphere surface nodes
+      const points: { lat: number; lon: number; size: number }[] = [];
+      const count = 150;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < count; i++) {
+        const y = 1 - (i / (count - 1)) * 2;
+        const lat = Math.asin(y);
+        const lon = goldenAngle * i;
+        points.push({ lat, lon, size: i % 5 === 0 ? 2.1 : 1.4 });
+      }
+
+      const hubs = [
+        { lat: 0.39, lon: 1.99, label: 'HKG' },
+        { lat: 0.62, lon: 2.43, label: 'TYO' },
+        { lat: 0.02, lon: 1.81, label: 'SIN' },
+        { lat: 0.65, lon: -2.12, label: 'SJC' },
+        { lat: 0.87, lon: 0.15, label: 'FRA' },
+        { lat: 0.44, lon: 2.11, label: 'TPE' },
+      ];
+
+      let rotY = 0.7;
+      let rotX = 0.26;
+      let velY = 0.0075;
+      let velX = 0;
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let pulseT = 0;
+
+      function project(lat: number, lon: number, r = radius) {
+        const l = lon + rotY;
+        const cosLat = Math.cos(lat);
+        const x = r * cosLat * Math.sin(l);
+        const y = -r * Math.sin(lat);
+        const z = r * cosLat * Math.cos(l);
+
+        const y2 = y * Math.cos(rotX) - z * Math.sin(rotX);
+        const z2 = y * Math.sin(rotX) + z * Math.cos(rotX);
+        const scale = 380 / (380 - z2 * 0.48);
+        return {
+          x: cx + x * scale,
+          y: cy + y2 * scale,
+          z: z2,
+          scale,
+        };
+      }
+
+      function drawFrame() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, size, size);
+
+        // Outer holographic glow sphere
+        const coreGrad = ctx.createRadialGradient(cx - 38, cy - 38, 16, cx, cy, radius * 1.08);
+        coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        coreGrad.addColorStop(0.55, 'rgba(218, 238, 255, 0.72)');
+        coreGrad.addColorStop(1, 'rgba(101, 217, 232, 0.2)');
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = coreGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(57, 140, 255, 0.28)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // Latitude rings
+        for (const latDeg of [-50, -25, 0, 25, 50]) {
+          const latRad = (latDeg * Math.PI) / 180;
+          ctx.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const lon = (s / 48) * Math.PI * 2;
+            const p = project(latRad, lon);
+            if (s === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = latDeg === 0 ? 'rgba(57, 140, 255, 0.24)' : 'rgba(57, 140, 255, 0.1)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Rotating longitude meridians (makes rotation unmistakably visible)
+        for (let m = 0; m < 6; m++) {
+          const lon = (m / 6) * Math.PI;
+          ctx.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const lat = -Math.PI / 2 + (s / 48) * Math.PI;
+            const p = project(lat, lon);
+            if (s === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = 'rgba(57, 140, 255, 0.11)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          for (let s = 0; s <= 48; s++) {
+            const lat = -Math.PI / 2 + (s / 48) * Math.PI;
+            const p = project(lat, lon + Math.PI);
+            if (s === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+
+        // Surface points sorted back-to-front
+        for (const pt of points) {
+          const p = project(pt.lat, pt.lon);
+          const alpha = p.z > 0 ? 0.65 : 0.15;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.z > 0 ? pt.size : pt.size * 0.72, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(57, 140, 255, ${alpha})`;
+          ctx.fill();
+        }
+
+        // Tilted orbital trajectory ring outside the globe
+        ctx.beginPath();
+        for (let s = 0; s <= 72; s++) {
+          const t = (s / 72) * Math.PI * 2;
+          const x = (radius + 32) * Math.cos(t);
+          const y = (radius + 32) * 0.34 * Math.sin(t);
+          const tilt = -0.36;
+          const rx = cx + x * Math.cos(tilt) - y * Math.sin(tilt);
+          const ry = cy + x * Math.sin(tilt) + y * Math.cos(tilt);
+          if (s === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        }
+        ctx.strokeStyle = 'rgba(101, 217, 232, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Moving satellite pulse along outer orbit
+        const satT = pulseT * 1.4;
+        const sx = (radius + 32) * Math.cos(satT);
+        const sy = (radius + 32) * 0.34 * Math.sin(satT);
+        const stilt = -0.36;
+        const satX = cx + sx * Math.cos(stilt) - sy * Math.sin(stilt);
+        const satY = cy + sx * Math.sin(stilt) + sy * Math.cos(stilt);
+        ctx.beginPath();
+        ctx.arc(satX, satY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#65D9E8';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(satX, satY, 9, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(101, 217, 232, 0.28)';
+        ctx.fill();
+
+        // Hub arcs and glowing traveling packets
+        const projectedHubs = hubs.map((h) => ({
+          ...h,
+          ...project(h.lat, h.lon),
+        }));
+
+        for (let i = 0; i < projectedHubs.length; i++) {
+          const a = projectedHubs[i];
+          const b = projectedHubs[(i + 1) % projectedHubs.length];
+          if (a.z > -50 || b.z > -50) {
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2 - 28;
+            const arcGrad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+            arcGrad.addColorStop(0, 'rgba(26, 107, 255, 0.75)');
+            arcGrad.addColorStop(0.5, 'rgba(101, 217, 232, 0.92)');
+            arcGrad.addColorStop(1, 'rgba(126, 150, 255, 0.75)');
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.quadraticCurveTo(mx, my, b.x, b.y);
+            ctx.strokeStyle = arcGrad;
+            ctx.lineWidth = 1.7;
+            ctx.stroke();
+
+            // Traveling light dot on quadratic arc
+            const t = (pulseT * 0.65 + i * 0.18) % 1;
+            const it = 1 - t;
+            const px = it * it * a.x + 2 * it * t * mx + t * t * b.x;
+            const py = it * it * a.y + 2 * it * t * my + t * t * b.y;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+          }
+        }
+
+        // Hub nodes & labels
+        for (const h of projectedHubs) {
+          const visible = h.z > -15;
+          ctx.beginPath();
+          ctx.arc(h.x, h.y, visible ? 4.4 : 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = visible ? '#1A6BFF' : 'rgba(57, 140, 255, 0.32)';
+          ctx.fill();
+
+          if (visible) {
+            ctx.beginPath();
+            ctx.arc(h.x, h.y, 9, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(101, 217, 232, 0.75)';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            ctx.font = '700 10.5px ui-monospace, SFMono-Regular, monospace';
+            ctx.fillStyle = '#102341';
+            ctx.fillText(h.label, h.x + 11, h.y + 3.5);
+          }
+        }
+      }
+
+      // Pointer drag-to-rotate support
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.classList.add('is-dragging');
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        rotY += dx * 0.009;
+        rotX = Math.max(-0.9, Math.min(0.9, rotX + dy * 0.008));
+        velY = dx * 0.003;
+        velX = dy * 0.002;
+        if (prefersReduced) drawFrame();
+      });
+
+      const endDrag = () => {
+        isDragging = false;
+        canvas.classList.remove('is-dragging');
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      drawFrame();
+
+      if (!prefersReduced) {
+        let rafId = 0;
+        let frameCount = 0;
+        const animate = () => {
+          if (!isDragging) {
+            // Smoothly settle back toward steady auto-rotation
+            velY += (0.0075 - velY) * 0.04;
+            velX *= 0.92;
+            rotY += velY;
+            rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
+          }
+          pulseT += 0.025;
+          drawFrame();
+
+          frameCount++;
+          if (coordText && frameCount % 12 === 0) {
+            const deg = Math.round(((rotY * 180) / Math.PI) % 360);
+            const normDeg = deg < 0 ? deg + 360 : deg;
+            coordText.textContent = `LON // ${String(normDeg).padStart(3, '0')}° E · 拖拽可旋转`;
+          }
+          rafId = requestAnimationFrame(animate);
+        };
+        rafId = requestAnimationFrame(animate);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) cancelAnimationFrame(rafId);
+          else rafId = requestAnimationFrame(animate);
+        });
+      }
+    }
+  }
+</script>
+
+<style>
+  .hero-atlas-stage {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .atlas-halo {
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(101, 217, 232, 0.25) 0%, rgba(57, 140, 255, 0.14) 50%, transparent 72%);
+    filter: blur(18px);
+    pointer-events: none;
+  }
+
+  .atlas-grid-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(57, 140, 255, 0.24);
+    pointer-events: none;
+  }
+
+  .ring-outer {
+    inset: 2%;
+    animation: atlasSpin 32s linear infinite;
+  }
+
+  .ring-inner {
+    inset: 12%;
+    border-color: rgba(101, 217, 232, 0.45);
+    animation: atlasSpin 20s linear infinite reverse;
+  }
+
+  @keyframes atlasSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .atlas-canvas {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: 460px;
+    max-height: 460px;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .atlas-canvas.is-dragging {
+    cursor: grabbing;
+  }
+
+  .holo-card {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(57, 140, 255, 0.22);
+    box-shadow: 0 12px 28px rgba(26, 70, 138, 0.1);
+    pointer-events: none;
+  }
+
+  .holo-card-top {
+    top: 2%;
+    right: -4%;
+  }
+
+  .holo-card-bottom {
+    bottom: 8%;
+    left: -4%;
+  }
+
+  .holo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1A6BFF;
+    box-shadow: 0 0 0 4px rgba(101, 217, 232, 0.35);
+    flex-shrink: 0;
+  }
+
+  .holo-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--grad-aurora);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .holo-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .holo-val {
+    font-size: 0.82rem;
+    color: var(--text-heading);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .holo-coord {
+    position: absolute;
+    bottom: 0;
+    right: 4%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.84);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(57, 140, 255, 0.18);
+    pointer-events: none;
+  }
+
+  .coord-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #398CFF;
+  }
+
+  @media (max-width: 767px) {
+    .hero-atlas-stage {
+      max-width: 290px;
+    }
+    .holo-card {
+      padding: 7px 10px;
+      border-radius: 10px;
+    }
+    .holo-card-top {
+      top: 0;
+      right: 0;
+    }
+    .holo-card-bottom {
+      bottom: 4%;
+      left: 0;
+    }
+    .holo-val {
+      font-size: 0.74rem;
+    }
+    .holo-coord {
+      display: none;
+    }
+  }
+</style>

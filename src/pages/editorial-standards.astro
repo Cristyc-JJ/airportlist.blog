@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="内容编辑规范与更新机制｜2026-2027机场清单"
+  description="说明 2026-2027机场清单的内容撰写规范、编辑署名主体、发布与更新日期区分规则，以及杜绝虚假评价的准则。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于我们', url: '/about/' },
+    { name: '内容编辑规范', url: '/editorial-standards/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;max-width:900px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/about/">关于我们</a><span>/</span><span>内容编辑规范</span>
+    </nav>
+    <article class="glass-panel prose" style="padding:32px;">
+      <h1>内容编辑规范与更新机制</h1>
+      <p>
+        为了向读者提供真实、长效且对决策有实际帮助的内容，<strong>机场清单编辑组</strong>在撰写与维护全站 60 篇指南、教程及 12 家品牌档案时遵守以下规范：
+      </p>
+
+      <h2>一、编辑主体与署名规范</h2>
+      <p>
+        本站所有内容均由「<strong>机场清单编辑组</strong>」统一采编、技术校验与核对发布。我们不虚构不存在的个人作者履历、专业头衔或编造的长期体验故事。
+      </p>
+
+      <h2>二、时间标注区分规范</h2>
+      <ul>
+        <li><strong>首次发布时间（publishedAt）</strong>：文章或档案首次上线日期。</li>
+        <li><strong>实际内容更新时间（updatedAt）</strong>：仅当套餐价格变更、客户端新版本菜单调整或技术标准更新时才会修改，绝不为了搜索引擎抓取而每天批量空刷日期。</li>
+        <li><strong>套餐资料核对日期</strong>：当前品牌库基准核对日期为 <code>2026-12-14</code>。</li>
+      </ul>
+
+      <h2>三、软件教程与技术内容准则</h2>
+      <p>
+        所有客户端教程（Clash Verge Rev、Mihomo、Shadowrocket、Stash、sing-box、v2rayN、v2rayNG、FlClash、Hiddify）均严格对应真实软件菜单与功能逻辑，禁止编造不存在的按钮或一键破解功能；所有排障指南均按“网络层 → DNS 层 → 客户端规则层 → 服务端订阅层”顺序逐级定位。
+      </p>
+    </article>
+  </div>
+</BaseLayout>

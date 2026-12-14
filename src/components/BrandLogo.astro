@@ -1,0 +1,55 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  eager?: boolean;
+}
+
+const { src, alt, size = 'md', eager = false } = Astro.props;
+
+const sizePx = {
+  sm: 36,
+  md: 48,
+  lg: 64,
+  xl: 80,
+}[size];
+---
+
+<span class={`brand-logo-box brand-logo-${size}`}>
+  <img
+    src={src}
+    alt={alt}
+    width={sizePx}
+    height={sizePx}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</span>
+
+<style>
+  .brand-logo-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border: 1px solid rgba(57, 140, 255, 0.16);
+    border-radius: 14px;
+    padding: 6px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(16, 35, 65, 0.05);
+    overflow: hidden;
+  }
+
+  .brand-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .brand-logo-sm { width: 40px; height: 40px; border-radius: 10px; padding: 4px; }
+  .brand-logo-md { width: 52px; height: 52px; border-radius: 13px; padding: 6px; }
+  .brand-logo-lg { width: 68px; height: 68px; border-radius: 16px; padding: 7px; }
+  .brand-logo-xl { width: 84px; height: 84px; border-radius: 20px; padding: 8px; }
+</style>

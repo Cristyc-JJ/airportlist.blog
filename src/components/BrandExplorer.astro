@@ -1,0 +1,405 @@
+---
+import BrandLogo from '@/components/BrandLogo.astro';
+import { BRANDS } from '@/data/brands';
+
+interface Props {
+  showHeading?: boolean;
+}
+
+const { showHeading = true } = Astro.props;
+---
+
+<section class="brand-explorer" id="brand-explorer">
+  {showHeading && (
+    <div class="section-header row">
+      <div>
+        <span class="atlas-eyebrow"><span class="atlas-dot"></span> 12 家核验品牌数据库</span>
+        <h2 class="section-title" style="margin-top: 10px;">机场品牌资料检索与多维筛选</h2>
+        <p class="section-desc">按统一展示序收录 12 家机场品牌，支持按名称、套餐、线路、月付预算、流量与协议即时筛选。</p>
+      </div>
+      <a href="/brands/" class="btn btn-secondary btn-sm">查看全部 12 家档案 →</a>
+    </div>
+  )}
+
+  <div class="filter-bar glass-panel">
+    <div class="filter-search">
+      <label for="brandSearchInput" class="sr-only">搜索品牌或套餐</label>
+      <input
+        id="brandSearchInput"
+        type="search"
+        placeholder="搜索中文品牌、英文名或套餐名（如：边缘节点、EdgeNova、极界、VLESS）"
+      />
+    </div>
+    <div class="filter-selects">
+      <select id="filterLine" aria-label="按线路筛选">
+        <option value="">全部线路</option>
+        <option value="IPLC">IPLC 专线</option>
+        <option value="IEPL">IEPL 专线</option>
+        <option value="BGP+专线">BGP 中转 + 专线</option>
+      </select>
+      <select id="filterPrice" aria-label="按月付价格筛选">
+        <option value="">全部月付</option>
+        <option value="le18">¥18 及以下</option>
+        <option value="le22">¥22 及以下</option>
+        <option value="le25">¥25 及以下</option>
+      </select>
+      <select id="filterTraffic" aria-label="按月度流量筛选">
+        <option value="">全部流量</option>
+        <option value="ge100">100GB+/月</option>
+        <option value="ge150">150GB+/月</option>
+        <option value="onetime">含不限时流量包</option>
+      </select>
+      <select id="filterProtocol" aria-label="按协议筛选">
+        <option value="">全部协议</option>
+        <option value="Shadowsocks">Shadowsocks</option>
+        <option value="Trojan">Trojan</option>
+        <option value="V2Ray">V2Ray</option>
+        <option value="VLESS">VLESS</option>
+        <option value="Hysteria2">Hysteria2</option>
+      </select>
+      <select id="filterDevice" aria-label="按设备支持筛选">
+        <option value="">全部设备</option>
+        <option value="unlimited">不限同时在线设备</option>
+        <option value="PS/Xbox">支持路由器 / 主机</option>
+      </select>
+      <button type="button" id="filterReset" class="btn btn-secondary btn-sm">重置</button>
+    </div>
+  </div>
+
+  <div class="brand-grid" id="brandExplorerGrid">
+    {BRANDS.map((brand) => {
+      const planNames = brand.plans.map((p) => p.name).join(' ');
+      const hasOnetime = brand.plans.some((p) => p.oneTimePrice !== null);
+      const isUnlimited = brand.deviceLimit.includes('不限');
+      const searchBlob = `${brand.name} ${brand.englishName} ${planNames} ${brand.lineLabel} ${brand.protocols.join(' ')} ${brand.couponCode ?? ''}`.toLowerCase();
+      return (
+        <article
+          class={`brand-card surface-card ${brand.isFeatured ? 'is-featured-card' : ''}`}
+          data-search={searchBlob}
+          data-line={brand.lineType}
+          data-price={brand.minMonthlyPrice}
+          data-traffic={brand.monthlyTrafficMinGb ?? 0}
+          data-onetime={hasOnetime ? '1' : '0'}
+          data-protocols={brand.protocols.join(',')}
+          data-unlimited={isUnlimited ? '1' : '0'}
+          data-devices={brand.devices.join(',')}
+        >
+          <div class="brand-card-top">
+            <div class="brand-id-wrap">
+              <span class="brand-rank-num">{brand.code}</span>
+              <BrandLogo src={brand.logo} alt={`${brand.name}（${brand.englishName}）Logo`} size="md" />
+              <div>
+                <h3 class="brand-card-title">
+                  <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+                </h3>
+                <div class="brand-card-en">{brand.englishName}</div>
+              </div>
+            </div>
+            {brand.isFeatured ? (
+              <span class="featured-pill">全站主推</span>
+            ) : (
+              <span class="line-pill">{brand.lineType}</span>
+            )}
+          </div>
+
+          <p class="brand-card-summary">{brand.positioning} · {brand.nodeCountLabel}</p>
+
+          <div class="brand-specs">
+            <div class="spec-item">
+              <span class="spec-k">最低月付</span>
+              <span class="spec-v">
+                ¥{brand.minMonthlyPrice}/月
+                {brand.discountedMonthlyPrice && (
+                  <small>（折后 ¥{brand.discountedMonthlyPrice}）</small>
+                )}
+              </span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">协议支持</span>
+              <span class="spec-v">{brand.protocols.join(' / ')}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-k">优惠码</span>
+              <span class="spec-v">
+                {brand.couponCode ? <code class="code-chip">{brand.couponCode}</code> : '官网实时'}
+              </span>
+            </div>
+          </div>
+
+          <div class="brand-card-actions">
+            <a href={`/brands/${brand.slug}/`} class="btn btn-secondary btn-sm">品牌档案</a>
+            <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+              官方注册 ↗
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <p class="empty-state" id="brandEmptyState" hidden>
+    未找到符合当前筛选条件的机场品牌，请点击“重置”查看全部 12 家品牌。
+  </p>
+</section>
+
+<script>
+  const searchInput = document.getElementById('brandSearchInput') as HTMLInputElement | null;
+  const lineSel = document.getElementById('filterLine') as HTMLSelectElement | null;
+  const priceSel = document.getElementById('filterPrice') as HTMLSelectElement | null;
+  const trafficSel = document.getElementById('filterTraffic') as HTMLSelectElement | null;
+  const protoSel = document.getElementById('filterProtocol') as HTMLSelectElement | null;
+  const deviceSel = document.getElementById('filterDevice') as HTMLSelectElement | null;
+  const resetBtn = document.getElementById('filterReset') as HTMLButtonElement | null;
+  const grid = document.getElementById('brandExplorerGrid');
+  const emptyState = document.getElementById('brandEmptyState');
+
+  function applyBrandFilters() {
+    if (!grid) return;
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const line = lineSel?.value || '';
+    const price = priceSel?.value || '';
+    const traffic = trafficSel?.value || '';
+    const proto = protoSel?.value || '';
+    const device = deviceSel?.value || '';
+
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.brand-card'));
+    let visibleCount = 0;
+
+    for (const card of cards) {
+      let ok = true;
+      if (q && !(card.dataset.search || '').includes(q)) ok = false;
+      if (line && card.dataset.line !== line) ok = false;
+
+      const minPrice = Number(card.dataset.price || 999);
+      if (price === 'le18' && minPrice > 18) ok = false;
+      if (price === 'le22' && minPrice > 22) ok = false;
+      if (price === 'le25' && minPrice > 25) ok = false;
+
+      const minTraffic = Number(card.dataset.traffic || 0);
+      if (traffic === 'ge100' && minTraffic < 100) ok = false;
+      if (traffic === 'ge150' && minTraffic < 150) ok = false;
+      if (traffic === 'onetime' && card.dataset.onetime !== '1') ok = false;
+
+      if (proto && !(card.dataset.protocols || '').split(',').includes(proto)) ok = false;
+      if (device === 'unlimited' && card.dataset.unlimited !== '1') ok = false;
+      if (device === 'PS/Xbox' && !(card.dataset.devices || '').includes('PS/Xbox')) ok = false;
+
+      card.style.display = ok ? '' : 'none';
+      if (ok) visibleCount++;
+    }
+
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+  }
+
+  [searchInput, lineSel, priceSel, trafficSel, protoSel, deviceSel].forEach((el) => {
+    el?.addEventListener('input', applyBrandFilters);
+    el?.addEventListener('change', applyBrandFilters);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    if (lineSel) lineSel.value = '';
+    if (priceSel) priceSel.value = '';
+    if (trafficSel) trafficSel.value = '';
+    if (protoSel) protoSel.value = '';
+    if (deviceSel) deviceSel.value = '';
+    applyBrandFilters();
+  });
+</script>
+
+<style>
+  .filter-bar {
+    padding: 18px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .filter-search input {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(57, 140, 255, 0.22);
+    background: #FFFFFF;
+    color: var(--text-heading);
+    font-size: 0.94rem;
+    font-family: inherit;
+    min-height: 44px;
+  }
+
+  .filter-search input:focus {
+    outline: 2px solid rgba(57, 140, 255, 0.35);
+    border-color: var(--brand-primary);
+  }
+
+  .filter-selects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .filter-selects select {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(57, 140, 255, 0.2);
+    background: #FFFFFF;
+    color: var(--text-heading);
+    font-size: 0.86rem;
+    font-family: inherit;
+    min-height: 40px;
+    flex: 1 1 140px;
+  }
+
+  .brand-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 680px) {
+    .brand-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .brand-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .brand-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .is-featured-card {
+    border-color: rgba(26, 107, 255, 0.38);
+    background: linear-gradient(180deg, #FFFFFF 0%, #F2F7FF 100%);
+    box-shadow: var(--shadow-md);
+  }
+
+  .brand-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-id-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-rank-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-tint);
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+
+  .brand-card-title {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .brand-card-title a {
+    color: var(--text-heading);
+  }
+
+  .brand-card-title a:hover {
+    color: var(--brand-electric);
+  }
+
+  .brand-card-en {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .featured-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--grad-btn);
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  .line-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-tint);
+    color: var(--brand-electric);
+    border: 1px solid rgba(57, 140, 255, 0.2);
+    white-space: nowrap;
+  }
+
+  .brand-card-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  .brand-specs {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg-glacier);
+    border: 1px solid rgba(57, 140, 255, 0.1);
+  }
+
+  .spec-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+
+  .spec-k {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .spec-v {
+    color: var(--text-heading);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .spec-v small {
+    font-weight: 500;
+    color: var(--brand-electric);
+  }
+
+  .brand-card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--text-muted);
+    background: #FFFFFF;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-strong);
+  }
+</style>

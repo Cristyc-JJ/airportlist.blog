@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://airportlist.blog/sitemap-index.xml

@@ -1,0 +1,336 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/ArticleCover.astro';
+import { FEATURED_BRAND } from '@/data/brands';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articles');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, allEntries: entries },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  allEntries: CollectionEntry<'articles'>[];
+}
+
+const { entry, allEntries } = Astro.props;
+const { Content, headings } = await render(entry);
+const {
+  title,
+  description,
+  category,
+  publishedAt,
+  updatedAt,
+  verifiedAt = '2026-12-14',
+  readingTime,
+  answerFirst,
+  faqs,
+  relatedHub,
+  isHowTo,
+} = entry.data;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': isHowTo ? 'HowTo' : 'Article',
+  headline: title,
+  name: title,
+  description,
+  datePublished: publishedAt,
+  dateModified: updatedAt,
+  author: {
+    '@type': 'Organization',
+    name: '机场清单编辑组',
+    url: 'https://airportlist.blog/about/',
+  },
+  mainEntityOfPage: `https://airportlist.blog/articles/${entry.id}/`,
+  publisher: {
+    '@type': 'Organization',
+    name: '2026-2027机场清单',
+    url: 'https://airportlist.blog',
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+};
+
+const sameCat = allEntries.filter((a) => a.id !== entry.id && a.data.category === category);
+const otherCat = allEntries.filter((a) => a.id !== entry.id && a.data.category !== category);
+const relatedArticles = [...sameCat, ...otherCat].slice(0, 4);
+---
+
+<BaseLayout
+  title={`${title}｜2026-2027机场清单`}
+  description={description}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: relatedHub.label, url: relatedHub.href },
+    { name: title, url: `/articles/${entry.id}/` },
+  ]}
+  schemas={[articleSchema, faqSchema]}
+>
+  <div class="container article-page">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a>
+      <span>/</span>
+      <a href={relatedHub.href}>{relatedHub.label}</a>
+      <span>/</span>
+      <span>{title}</span>
+    </nav>
+
+    <div class="article-grid">
+      <article class="article-main">
+        <header class="article-header">
+          <ArticleCover title={title} category={category} />
+          <div class="article-meta">
+            <span>编辑：机场清单编辑组</span>
+            <span>分类：{category}</span>
+            <span>首次发布：{publishedAt}</span>
+            <span>实际更新：{updatedAt}</span>
+            <span>资料核对：{verifiedAt}</span>
+            <span>阅读：{readingTime}</span>
+          </div>
+          <h1>{title}</h1>
+        </header>
+
+        <div class="answer-first">
+          <span class="answer-first-label">核心结论 · Answer First</span>
+          <p style="margin:0;color:var(--text-heading);font-weight:500;">{answerFirst}</p>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <nav class="article-toc glass-panel" aria-label="文章目录">
+            <div class="toc-title">本文目录（{tocHeadings.length} 节）</div>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <section class="article-faqs">
+          <h2>常见问题（FAQ）</h2>
+          <div class="faq-list">
+            {faqs.map((f) => (
+              <details class="faq-item" open>
+                <summary>{f.question}</summary>
+                <p>{f.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section class="article-cta glass-panel">
+          <div>
+            <h3>延伸阅读与品牌核验</h3>
+            <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.92rem;">
+              返回 <a href={relatedHub.href}>{relatedHub.label}</a>，查看 <a href="/methodology/">机场评测方法</a>，或核对全站唯一主推品牌 <a href={`/brands/${FEATURED_BRAND.slug}/`}>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</a> 完整档案。
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="/airport-recommendation/" class="btn btn-secondary btn-sm">2026-2027机场推荐</a>
+            <a href={`/brands/${FEATURED_BRAND.slug}/`} class="btn btn-primary btn-sm">边缘节点品牌档案</a>
+          </div>
+        </section>
+      </article>
+
+      <aside class="article-sidebar">
+        <div class="sidebar-box glass-panel">
+          <h3>主推专线参考</h3>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin:0 0 12px;">
+            <strong>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</strong> · {FEATURED_BRAND.lineLabel} · 1x 透明倍率 · 不限设备数
+          </p>
+          <a href={`/brands/${FEATURED_BRAND.slug}/`} class="btn btn-primary btn-sm" style="width:100%;">
+            查看品牌详情
+          </a>
+        </div>
+
+        <div class="sidebar-box surface-card">
+          <h3>相关文章推荐</h3>
+          <ul class="rel-list">
+            {relatedArticles.map((ra) => (
+              <li>
+                <a href={`/articles/${ra.id}/`}>{ra.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-page {
+    padding-top: 28px;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  @media (min-width: 1024px) {
+    .article-grid {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      align-items: start;
+    }
+  }
+
+  .article-header h1 {
+    margin: 14px 0 22px;
+    font-size: clamp(1.55rem, 3vw, 2.2rem);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .article-toc {
+    padding: 18px 22px;
+    margin-bottom: 26px;
+  }
+
+  .toc-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 10px;
+  }
+
+  .article-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .article-toc li.toc-sub {
+    padding-left: 16px;
+    font-size: 0.86rem;
+  }
+
+  .article-toc a {
+    font-size: 0.9rem;
+    color: var(--text-body);
+  }
+
+  .article-toc a:hover {
+    color: var(--brand-electric);
+  }
+
+  .article-faqs {
+    margin-top: 36px;
+  }
+
+  .article-faqs h2 {
+    font-size: 1.4rem;
+    margin-bottom: 14px;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq-item {
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+
+  .faq-item summary {
+    font-weight: 700;
+    color: var(--text-heading);
+    cursor: pointer;
+  }
+
+  .faq-item p {
+    margin: 10px 0 0;
+    font-size: 0.94rem;
+    color: var(--text-body);
+  }
+
+  .article-cta {
+    margin-top: 32px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .article-cta h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .article-sidebar {
+    display: grid;
+    gap: 20px;
+  }
+
+  @media (min-width: 1024px) {
+    .article-sidebar {
+      position: sticky;
+      top: 92px;
+    }
+  }
+
+  .sidebar-box {
+    padding: 20px;
+  }
+
+  .sidebar-box h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+  }
+
+  .rel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .rel-list a {
+    font-size: 0.88rem;
+    color: var(--text-body);
+    font-weight: 500;
+  }
+
+  .rel-list a:hover {
+    color: var(--brand-electric);
+  }
+</style>

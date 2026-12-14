@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="数据来源说明与商业披露｜2026-2027机场清单"
+  description="公开说明 2026-2027机场清单的品牌数据来源优先级、全站唯一主推品牌披露以及防失联安全建议。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于我们', url: '/about/' },
+    { name: '数据来源说明', url: '/data-sources/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;max-width:900px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/about/">关于我们</a><span>/</span><span>数据来源说明</span>
+    </nav>
+    <article class="glass-panel prose" style="padding:32px;">
+      <h1>数据来源说明与商业披露</h1>
+      <h2>一、资料来源优先级</h2>
+      <ul>
+        <li><strong>第一来源</strong>：各机场品牌官方注册入口与商店结算页面实时展示信息。</li>
+        <li><strong>第二来源</strong>：经核验的行业品牌数据库与公开技术文档。</li>
+      </ul>
+
+      <h2>二、商业展示与主推披露</h2>
+      <p>
+        全站品牌目录严格保持 01–12 统一顺序。其中 <strong>01 边缘节点（EdgeNova）</strong> 为本站当前唯一重点主推品牌；其余 11 家品牌均作为独立品牌档案收录，提供同等客观的参数整理。部分注册链接附带推广识别参数，用户在官网下单的费用与直接访问完全一致（叠加优惠码后还可享受对应折扣），推广返佣仅用于补贴本站域名、研发与运维成本。
+      </p>
+
+      <h2>三、风险与安全提示</h2>
+      <p>
+        任何网络订阅服务均存在运营波动或跑路风险。本站强烈建议所有用户坚持<strong>“先月付试错、不盲目囤多年付、使用独立随机密码”</strong>的三项基本原则。
+      </p>
+    </article>
+  </div>
+</BaseLayout>

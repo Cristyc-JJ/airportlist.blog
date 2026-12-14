@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="机场评测方法与核验标准｜2026-2027机场清单"
+  description="公开说明 2026-2027机场清单如何收集品牌资料、核对套餐价格与流量倍率、判断客户端兼容性，以及如何区分服务商公开信息与独立测试。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于我们', url: '/about/' },
+    { name: '机场评测方法', url: '/methodology/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;max-width:900px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/about/">关于我们</a><span>/</span><span>机场评测方法</span>
+    </nav>
+    <article class="glass-panel prose" style="padding:32px;">
+      <h1>机场评测方法与资料核验标准</h1>
+      <p>
+        为确保 <strong>2026-2027机场清单（airportlist.blog）</strong> 的每一条品牌档案与对比参数具备可追溯性，机场清单编辑组建立了一套透明、可复核的资料核验流程。我们严格区分「服务商公开资料」与「实测数据」，绝不虚构延迟、测速图或主观评分。
+      </p>
+
+      <h2>一、品牌资料收集与交叉核对流程</h2>
+      <ol>
+        <li><strong>第一优先级（品牌官方入口页）</strong>：直接核对本项目收录的 12 家品牌官方注册入口与公开说明页，确认域名可达性与品牌名称、优惠码。</li>
+        <li><strong>第二优先级（第三方行业档案比对）</strong>：交叉比对行业参考数据库记录，重点核查套餐周期（月付/季付/半年付/年付/一次性）与流量配额是否一致。</li>
+        <li><strong>冲突处理机制</strong>：当不同来源的价格、折扣码或设备限制存在冲突时，以最新官方页面为准；对于未能公开确认具体 GB 配额的档位，如实标注「以官网实时档位为准」，绝不用猜想数字填补空缺。</li>
+      </ol>
+
+      <h2>二、核心评估的六项客观维度</h2>
+      <ul>
+        <li><strong>线路架构透明度</strong>：区分全线 IPLC 专线、IEPL 专线与 BGP 三网优化中转。</li>
+        <li><strong>流量倍率规则</strong>：核对是否全节点 1x 透明计费，避免 2x–5x 高倍率导致的“隐形缩水”。</li>
+        <li><strong>计费周期与单价</strong>：严格分列月付、季付、半年付、年付与一次性不限时包，并计算折合每 GB 成本。</li>
+        <li><strong>协议栈现代性</strong>：核查是否支持 VLESS、Trojan、Hysteria2、V2Ray 与 Shadowsocks。</li>
+        <li><strong>客户端与多端并发</strong>：核实对 Clash Verge Rev、Mihomo、Shadowrocket、Stash、sing-box、FlClash 的兼容情况及同时在线设备限制。</li>
+        <li><strong>售后与风险条款</strong>：明确披露各品牌退款政策、特殊地区网络提示与入口协议安全注意事项（如 HTTP 入口提醒）。</li>
+      </ul>
+
+      <h2>三、关于实测数据的边界声明</h2>
+      <p>
+        跨国代理速度受用户所在城市、运营商（电信/联通/移动）、本地路由器与时段（白天 vs 晚高峰）影响极大。目前全站未上线自动化全天候测速节点前，<strong>本站不宣称任何“全网统一实测跑分”，也不制造虚假的测速排行图表</strong>，一切数据以可核验的架构、套餐与协议事实为准。
+      </p>
+
+      <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;">
+        <a href="/editorial-standards/" class="btn btn-secondary btn-sm">查看内容编辑规范</a>
+        <a href="/data-sources/" class="btn btn-secondary btn-sm">查看数据来源说明</a>
+        <a href="/brands/" class="btn btn-primary btn-sm">浏览 12 家品牌档案</a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/ArticleCover.astro';
+
+const all = await getCollection('articles');
+const troubleArticles = all.filter((a) => a.data.category === '故障排查');
+---
+
+<BaseLayout
+  title="网络连接与订阅故障排查中心：节点超时、订阅失败与DNS问题解决｜2026-2027机场清单"
+  description="机场节点全部超时怎么办？Clash 订阅更新失败怎么处理？关闭代理后断网怎么恢复？本页汇总常见网络排障方案与操作步骤。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '网络知识', url: '/airport-knowledge/' },
+    { name: '故障排查', url: '/troubleshooting/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/airport-knowledge/">网络知识</a><span>/</span><span>故障排查</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> DIAGNOSTIC // 排障指南</span>
+      <h1 style="margin:12px 0 10px;">网络连接与订阅故障排查中心</h1>
+      <p style="margin:0;max-width:74ch;">
+        遇到节点全部 Timeout、Clash 订阅拉取报错、晚高峰突然变慢或关闭客户端后无法上网时，可按以下专题文章逐项排查。
+      </p>
+    </div>
+
+    <div class="tr-grid">
+      {troubleArticles.map((a) => (
+        <article class="surface-card tr-card">
+          <ArticleCover title={a.data.title} category={a.data.category} compact={true} />
+          <h2 style="margin:0;font-size:1.08rem;">
+            <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+          </h2>
+          <p style="margin:0;font-size:0.88rem;color:var(--text-muted);flex:1;">{a.data.description}</p>
+          <a href={`/articles/${a.id}/`} class="btn btn-secondary btn-sm">查看排障步骤 →</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tr-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 768px) { .tr-grid { grid-template-columns: repeat(3, 1fr); } }
+  .tr-card { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+</style>

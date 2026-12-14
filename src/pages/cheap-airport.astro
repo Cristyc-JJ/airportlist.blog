@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { BRANDS } from '@/data/brands';
+
+const cheapBrands = [...BRANDS].sort(
+  (a, b) => (a.discountedMonthlyPrice ?? a.minMonthlyPrice) - (b.discountedMonthlyPrice ?? b.minMonthlyPrice)
+);
+---
+
+<BaseLayout
+  title="2026-2027便宜机场推荐：¥15起低门槛月付、高性价比与限时年付整理｜2026-2027机场清单"
+  description="整理 2026-2027 年 ¥15-¥22 低门槛月付便宜机场与高性价比套餐，包含折后实际月付成本与每 GB 单价参考，避免低价高倍率陷阱。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场推荐', url: '/airport-recommendation/' },
+    { name: '便宜机场推荐', url: '/cheap-airport/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/airport-recommendation/">机场推荐</a><span>/</span><span>便宜机场推荐</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 低门槛月付 · 高性价比</span>
+      <h1 style="margin:12px 0 10px;">2026-2027 便宜机场与高性价比推荐</h1>
+      <p style="margin:0 0 16px;max-width:74ch;">
+        低预算并不意味着只能买不稳定直连。通过叠加官方优惠码（如边缘节点 8 折码 `xk808` 折后 ¥17.6、光年梯 8 折码 `GNT80` 折后 ¥14.4、可信云 8 折码 `kxy80` 折后 ¥12），或选择 ¥15 起步的入门月付（快狸），均能低成本试错。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/airport-price/" class="btn btn-primary btn-sm">打开分周期比价表</a>
+        <a href="/articles/airport-per-gb-cost-calculation/" class="btn btn-secondary btn-sm">每 GB 单价计算方法</a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="atlas-table">
+        <thead>
+          <tr>
+            <th>品牌</th>
+            <th>标称最低月付</th>
+            <th>优惠码与折后参考</th>
+            <th>线路类型</th>
+            <th>限时年付/不限时备选</th>
+            <th>入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cheapBrands.map((b) => (
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;white-space:nowrap;">
+                  <BrandLogo src={b.logo} alt={b.name} size="sm" />
+                  <a href={`/brands/${b.slug}/`} style="font-weight:700;color:var(--text-heading);">{b.name}</a>
+                </div>
+              </td>
+              <td>¥{b.minMonthlyPrice}/月</td>
+              <td>
+                {b.couponCode ? <code class="code-chip">{b.couponCode}</code> : '—'}
+                {b.discountedMonthlyPrice && <span style="margin-left:6px;color:var(--brand-electric);font-weight:600;">约 ¥{b.discountedMonthlyPrice}/月</span>}
+              </td>
+              <td>{b.lineType}</td>
+              <td>{[b.annualPromoLabel, b.oneTimePromoLabel].filter(Boolean).join(' · ') || '—'}</td>
+              <td style="white-space:nowrap;">
+                <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">注册 ↗</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>

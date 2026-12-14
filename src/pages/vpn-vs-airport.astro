@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="VPN 与机场有什么区别？协议、分流与场景深度对比｜2026-2027机场清单"
+  description="一文看懂传统 VPN 和机场的区别：对比 WireGuard/OpenVPN 与 Trojan/VLESS/Hysteria2 协议、全局隧道与 Clash 规则分流及适用场景。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: 'VPN 推荐', url: '/vpn-recommendation/' },
+    { name: 'VPN 与机场的区别', url: '/vpn-vs-airport/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/vpn-recommendation/">VPN 推荐</a><span>/</span><span>VPN 与机场的区别</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:28px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 概念辨析</span>
+      <h1 style="margin:12px 0 10px;">VPN 与机场有什么区别？</h1>
+      <p style="margin:0;max-width:74ch;">
+        传统 VPN（Virtual Private Network）侧重加密全局网络隧道，而现代机场服务侧重通过轻量代理协议与精细规则引擎实现高速跨境分流。
+      </p>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:32px;">
+      <table class="atlas-table">
+        <thead>
+          <tr>
+            <th>比较维度</th>
+            <th>机场订阅服务</th>
+            <th>传统商业 VPN</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>主流协议</strong></td><td>Shadowsocks / Trojan / VLESS / Hysteria2</td><td>WireGuard / OpenVPN / IKEv2</td></tr>
+          <tr><td><strong>分流精细度</strong></td><td>按域名、GeoSite、IP、进程精准分流</td><td>多为全局接管或简单应用排除</td></tr>
+          <tr><td><strong>跨境传输段</strong></td><td>常部署 IPLC/IEPL 专线或 BGP 中转</td><td>主要为公网直连机房</td></tr>
+          <tr><td><strong>计费模式</strong></td><td>按月度流量配额（¥15–¥25/月起常见）</td><td>按订阅时长（不限流量，年付为主）</td></tr>
+          <tr><td><strong>客户端形态</strong></td><td>Clash Verge Rev / Shadowrocket / Stash 等通用客户端</td><td>品牌专用一键客户端</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+      <a href="/articles/airport-vs-traditional-vpn/" class="btn btn-primary">阅读完整深度对比文章 →</a>
+      <a href="/brands/edgenova/" class="btn btn-secondary">查看主推机场：边缘节点</a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="全站搜索｜2026-2027机场清单"
+  description="使用 Pagefind 极速检索 2026-2027机场清单全站 12 家机场品牌档案、套餐价格、Clash 客户端教程与网络技术文章。"
+  noindex={true}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '全站搜索', url: '/search/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><span>全站搜索</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:28px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> PAGEFIND // 静态全文检索</span>
+      <h1 style="margin:12px 0 8px;">全站关键词与档案检索</h1>
+      <p style="margin:0 0 18px;color:var(--text-muted);">
+        支持检索品牌中文名、英文名、优惠码、代理协议（VLESS / Hysteria2 / Trojan）、客户端名称与故障报错关键词。
+      </p>
+
+      <div id="search"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.PagefindUI) {
+      const ui = new window.PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+      });
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      if (q) {
+        ui.triggerSearch(q);
+      }
+    } else {
+      const el = document.getElementById('search');
+      if (el) {
+        el.innerHTML = '<p style="color:#5C7293;">静态搜索索引将在构建后生成（运行 npm run build && npm run preview 可完整体验）。</p>';
+      }
+    }
+  });
+</script>

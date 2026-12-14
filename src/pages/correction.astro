@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_META } from '@/data/navigation';
+---
+
+<BaseLayout
+  title="内容纠错｜2026-2027机场清单"
+  description="如发现机场套餐价格、优惠码或客户端教程有变动，欢迎通过本页指引反馈纠错。"
+  breadcrumbs={[{ name: '首页', url: '/' }, { name: '内容纠错', url: '/correction/' }]}
+>
+  <div class="container" style="padding-top:28px;max-width:860px;">
+    <div class="glass-panel prose" style="padding:32px;">
+      <h1>内容纠错与资料反馈</h1>
+      <p>机场套餐价格、流量配额、优惠码折扣与客户端版本迭代较快。如果您在核对本站页面时发现以下情况，欢迎随时反馈：</p>
+      <ul>
+        <li>某一品牌已调整月付/年付价格或下架特定套餐；</li>
+        <li>优惠码失效或折扣比例发生变化；</li>
+        <li>官方注册入口链接变更或客户端教程截图步骤更新。</li>
+      </ul>
+      <p>反馈邮箱：<code>{SITE_META.email}</code>（来信请注明具体页面 URL 与官网最新截图或说明）。</p>
+    </div>
+  </div>
+</BaseLayout>

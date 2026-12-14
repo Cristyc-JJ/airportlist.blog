@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/ArticleCover.astro';
+
+const all = await getCollection('articles');
+const clientArticles = all.filter((a) => a.data.category === '客户端教程');
+---
+
+<BaseLayout
+  title="Clash 客户端使用指南：Clash Verge Rev、Mihomo、Shadowrocket 与 Stash 教程｜2026-2027机场清单"
+  description="汇集 2026-2027 年全平台 Clash 客户端安装与订阅导入教程：Windows/macOS 用 Clash Verge Rev，iOS 用 Shadowrocket/Stash，Android 用 FlClash/v2rayNG。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '客户端教程', url: '/clash-guide/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><span>客户端教程</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 全平台客户端配置中心</span>
+      <h1 style="margin:12px 0 10px;">Clash 与全平台代理客户端使用指南</h1>
+      <p style="margin:0;max-width:74ch;">
+        覆盖 Clash Verge Rev、Mihomo（Clash Meta）、Shadowrocket（小火箭）、Stash、sing-box、FlClash、v2rayN、v2rayNG 与 Hiddify 的选型建议与导入步骤。
+      </p>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:36px;">
+      <table class="atlas-table">
+        <thead>
+          <tr>
+            <th>操作系统</th>
+            <th>主力推荐客户端</th>
+            <th>备选客户端</th>
+            <th>支持现代协议</th>
+            <th>对应教程</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Windows</strong></td>
+            <td>Clash Verge Rev</td>
+            <td>FlClash / v2rayN</td>
+            <td>SS / Trojan / VLESS / Hysteria2</td>
+            <td><a href="/articles/clash-verge-rev-guide/">安装与导入 →</a></td>
+          </tr>
+          <tr>
+            <td><strong>macOS</strong></td>
+            <td>Clash Verge Rev</td>
+            <td>Stash / sing-box</td>
+            <td>SS / Trojan / VLESS / Hysteria2</td>
+            <td><a href="/articles/clash-verge-rev-guide/">macOS 配置 →</a></td>
+          </tr>
+          <tr>
+            <td><strong>iOS / iPadOS</strong></td>
+            <td>Shadowrocket（小火箭）</td>
+            <td>Stash / Hiddify</td>
+            <td>SS / Trojan / VLESS / Hysteria2</td>
+            <td><a href="/articles/shadowrocket-ios-guide/">小火箭教程 →</a></td>
+          </tr>
+          <tr>
+            <td><strong>Android</strong></td>
+            <td>FlClash</td>
+            <td>Clash Meta / v2rayNG</td>
+            <td>SS / Trojan / VLESS / Hysteria2</td>
+            <td><a href="/articles/android-airport-client-guide/">安卓教程 →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-bottom:18px;">客户端图文教程列表</h2>
+    <div class="guide-grid">
+      {clientArticles.map((a) => (
+        <article class="surface-card guide-card">
+          <ArticleCover title={a.data.title} category={a.data.category} compact={true} />
+          <h3 style="margin:0;font-size:1.04rem;">
+            <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+          </h3>
+          <p style="margin:0;font-size:0.86rem;color:var(--text-muted);flex:1;">{a.data.description}</p>
+          <a href={`/articles/${a.id}/`} style="font-weight:700;font-size:0.88rem;">阅读教程 →</a>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .guide-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 720px) { .guide-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1080px) { .guide-grid { grid-template-columns: repeat(3, 1fr); } }
+  .guide-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+</style>

@@ -1,0 +1,123 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import BrandCompare from '@/components/BrandCompare.astro';
+import { BRANDS } from '@/data/brands';
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026-2027 机场排行榜与品牌综合对比',
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `https://airportlist.blog/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2026-2027机场排行榜：12家机场品牌综合比较与参数清单｜2026-2027机场清单"
+  description="2026-2027 机场排行榜与综合比较表：不虚构测速与评分，基于可核验的线路架构、最低月付、流量倍率、协议与设备限制呈现 12 家机场真实资料。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场排行榜', url: '/airport-ranking/' },
+  ]}
+  schemas={[itemListSchema]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><span>机场排行榜</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 综合比较 · 透明核验</span>
+      <h1 style="margin:12px 0 10px;">2026-2027 机场排行榜与品牌综合比较</h1>
+      <p style="margin:0;max-width:74ch;">
+        本页拒绝虚构主观评分与虚假测速图，严格按照全站统一展示序呈现 12 家核验机场（<strong>边缘节点</strong>为全站唯一主推，其余 11 家按统一档案结构横向对比）。
+      </p>
+    </div>
+
+    <div class="ranking-cards">
+      {BRANDS.map((b) => (
+        <article class={`surface-card rank-row ${b.isFeatured ? 'is-featured-row' : ''}`}>
+          <div class="rank-left">
+            <span class="rank-num">{b.code}</span>
+            <BrandLogo src={b.logo} alt={b.name} size="md" />
+            <div>
+              <h2 class="rank-title">
+                <a href={`/brands/${b.slug}/`}>{b.name}（{b.englishName}）</a>
+                {b.isFeatured && <span class="rank-badge">全站主推</span>}
+              </h2>
+              <p class="rank-sub">{b.tagline}</p>
+            </div>
+          </div>
+
+          <div class="rank-meta">
+            <div><span>线路：</span><strong>{b.lineType}</strong></div>
+            <div><span>月付：</span><strong>¥{b.minMonthlyPrice}/月起</strong></div>
+            <div><span>优惠码：</span><strong>{b.couponCode ?? '—'}</strong></div>
+            <div><span>节点：</span><strong>{b.nodeCountLabel}</strong></div>
+          </div>
+
+          <div class="rank-btns">
+            <a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm">品牌档案</a>
+            <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">官网注册 ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div style="margin-top:48px;">
+      <BrandCompare />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .ranking-cards { display: grid; gap: 14px; }
+  .rank-row {
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .rank-row { grid-template-columns: 1.5fr 1.2fr auto; }
+  }
+  .is-featured-row {
+    border-color: rgba(26, 107, 255, 0.4);
+    background: linear-gradient(135deg, #FFFFFF, #EFF6FF);
+    box-shadow: var(--shadow-md);
+  }
+  .rank-left { display: flex; align-items: center; gap: 12px; }
+  .rank-num {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--brand-electric);
+    background: var(--bg-tint);
+    padding: 6px 9px;
+    border-radius: 8px;
+  }
+  .rank-title { margin: 0 0 4px; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rank-title a { color: var(--text-heading); }
+  .rank-badge {
+    font-size: 0.72rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--grad-btn);
+    color: #fff;
+  }
+  .rank-sub { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+  .rank-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    font-size: 0.84rem;
+  }
+  .rank-meta span { color: var(--text-muted); }
+  .rank-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>

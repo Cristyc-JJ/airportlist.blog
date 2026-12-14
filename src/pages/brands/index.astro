@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandExplorer from '@/components/BrandExplorer.astro';
+import BrandCompare from '@/components/BrandCompare.astro';
+import { BRANDS } from '@/data/brands';
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026-2027 12家机场品牌数据库',
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: `${b.name}（${b.englishName}）`,
+    url: `https://airportlist.blog/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2026-2027机场品牌数据库：12家核验机场品牌档案与参数筛选｜2026-2027机场清单"
+  description="收录边缘节点、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速共12家机场品牌完整档案、Logo、套餐价格、协议与官方注册入口。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场品牌库', url: '/brands/' },
+  ]}
+  schemas={[itemListSchema]}
+>
+  <div class="container page-top-pad">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a>
+      <span>/</span>
+      <span>机场品牌库</span>
+    </nav>
+
+    <div class="page-hero glass-panel">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 12 家核验机场品牌档案</span>
+      <h1>2026-2027 机场品牌数据库</h1>
+      <p>
+        严格按照统一展示序收录 12 家机场品牌，其中<strong>边缘节点（EdgeNova）</strong>为全站唯一重点主推品牌，其余 11 家作为完整品牌档案独立收录，提供透明套餐、线路架构、协议兼容与官方入口核验。
+      </p>
+      <div class="hero-quick-links">
+        <a href="/brands/edgenova/" class="btn btn-primary btn-sm">查看主推：边缘节点档案</a>
+        <a href="/airport-price/" class="btn btn-secondary btn-sm">套餐价格中心</a>
+        <a href="/airport-ranking/" class="btn btn-secondary btn-sm">综合比较与排行榜</a>
+      </div>
+    </div>
+
+    <div class="section-spacer">
+      <BrandExplorer showHeading={false} />
+    </div>
+
+    <div class="section-spacer">
+      <BrandCompare />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-top-pad {
+    padding-top: 28px;
+  }
+
+  .page-hero {
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+
+  .page-hero h1 {
+    margin: 12px 0 10px;
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  }
+
+  .page-hero p {
+    margin: 0 0 18px;
+    max-width: 72ch;
+    color: var(--text-body);
+  }
+
+  .hero-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .section-spacer {
+    margin-bottom: 48px;
+  }
+</style>

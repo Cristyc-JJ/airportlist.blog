@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { BRANDS, FEATURED_BRAND } from '@/data/brands';
+
+const iplcBrands = BRANDS.filter((b) => b.lineType === 'IPLC');
+const ieplBrands = BRANDS.filter((b) => b.lineType === 'IEPL');
+---
+
+<BaseLayout
+  title="2026-2027专线机场推荐：IPLC机场与IEPL机场品牌完整收录｜2026-2027机场清单"
+  description="专注 IPLC 与 IEPL 跨境专线机场推荐：对比全线 IPLC 专线（边缘节点、极连云、光年梯、榴莲云）与 IEPL 专线品牌架构及适用人群。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场推荐', url: '/airport-recommendation/' },
+    { name: '专线机场推荐', url: '/dedicated-line-airport/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><a href="/airport-recommendation/">机场推荐</a><span>/</span><span>专线机场推荐</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> IPLC / IEPL 跨境内网专线</span>
+      <h1 style="margin:12px 0 10px;">2026-2027 专线机场推荐（IPLC / IEPL）</h1>
+      <p style="margin:0 0 16px;max-width:74ch;">
+        IPLC 与 IEPL 专线通过国内入口直接进入跨境内网通道，绕开公网国际出口拥塞。全线 IPLC 代表首推 <strong>{FEATURED_BRAND.name}（{FEATURED_BRAND.englishName}）</strong>，全节点 1x 倍率且不限同时在线设备。
+      </p>
+      <a href="/articles/iplc-vs-iepl-dedicated-line/" class="btn btn-secondary btn-sm">阅读：IPLC 和 IEPL 专线有什么区别 →</a>
+    </div>
+
+    <h2 style="margin-bottom:16px;">一、IPLC 专线架构品牌</h2>
+    <div class="line-grid" style="margin-bottom:36px;">
+      {iplcBrands.map((b) => (
+        <article class="surface-card line-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <BrandLogo src={b.logo} alt={b.name} size="md" />
+            <div>
+              <h3 style="margin:0;"><a href={`/brands/${b.slug}/`}>{b.code} {b.name}</a></h3>
+              <div style="font-size:0.82rem;color:var(--brand-electric);">{b.lineLabel} · ¥{b.minMonthlyPrice}/月起</div>
+            </div>
+          </div>
+          <p style="margin:10px 0;font-size:0.88rem;color:var(--text-muted);">{b.summary}</p>
+          <div style="display:flex;gap:10px;">
+            <a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm">详情</a>
+            <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">注册 ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <h2 style="margin-bottom:16px;">二、IEPL 专线架构品牌</h2>
+    <div class="line-grid">
+      {ieplBrands.map((b) => (
+        <article class="surface-card line-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <BrandLogo src={b.logo} alt={b.name} size="md" />
+            <div>
+              <h3 style="margin:0;"><a href={`/brands/${b.slug}/`}>{b.code} {b.name}</a></h3>
+              <div style="font-size:0.82rem;color:var(--brand-electric);">{b.lineLabel} · ¥{b.minMonthlyPrice}/月起</div>
+            </div>
+          </div>
+          <p style="margin:10px 0;font-size:0.88rem;color:var(--text-muted);">{b.summary}</p>
+          <div style="display:flex;gap:10px;">
+            <a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm">详情</a>
+            <a href={b.registerUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">注册 ↗</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .line-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 768px) { .line-grid { grid-template-columns: repeat(2, 1fr); } }
+  .line-card { padding: 20px; display: flex; flex-direction: column; }
+</style>

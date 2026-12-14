@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/ArticleCover.astro';
+
+const articles = await getCollection('articles');
+const sorted = [...articles].sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt));
+---
+
+<BaseLayout
+  title="机场知识与客户端教程文章库（25篇）｜2026-2027机场清单"
+  description="汇集 2026-2027 机场选购指南、IPLC/IEPL 专线科普、Clash Verge Rev/Shadowrocket 客户端教程、网络排障与 VPN 对比全系列原创文章。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '文章库', url: '/articles/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a>
+      <span>/</span>
+      <span>全部知识文章</span>
+    </nav>
+
+    <div class="page-hero glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> 原创知识文章库</span>
+      <h1 style="margin:12px 0 8px;">2026-2027 机场指南与技术百科全集</h1>
+      <p style="margin:0;color:var(--text-body);">
+        共收录 {sorted.length} 篇原创知识文章，覆盖机场选购、线路协议、全平台客户端配置、故障排查与 VPN 对比。
+      </p>
+    </div>
+
+    <div class="articles-grid">
+      {sorted.map((a) => (
+        <article class="surface-card article-card">
+          <ArticleCover title={a.data.title} category={a.data.category} compact={true} />
+          <div class="article-card-body">
+            <h2 class="article-card-title">
+              <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+            </h2>
+            <p class="article-card-desc">{a.data.description}</p>
+            <div class="article-card-meta">
+              <span>{a.data.readingTime}</span>
+              <a href={`/articles/${a.id}/`}>阅读全文 →</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .articles-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 720px) {
+    .articles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .articles-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .article-card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .article-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .article-card-title {
+    margin: 0;
+    font-size: 1.04rem;
+    line-height: 1.38;
+  }
+
+  .article-card-title a {
+    color: var(--text-heading);
+  }
+
+  .article-card-title a:hover {
+    color: var(--brand-electric);
+  }
+
+  .article-card-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .article-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid rgba(57, 140, 255, 0.1);
+  }
+
+  .article-card-meta a {
+    font-weight: 700;
+  }
+</style>
