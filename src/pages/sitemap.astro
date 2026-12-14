@@ -1,0 +1,117 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BRANDS } from '@/data/brands';
+import { FOOTER_NAV } from '@/data/navigation';
+
+const articles = await getCollection('articles');
+const sortedArticles = [...articles].sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt));
+---
+
+<BaseLayout
+  title="网站地图（Sitemap）｜2026-2027机场清单"
+  description="2026-2027机场清单完整网站地图：汇总全部核心专题、12 家机场品牌档案、65 篇原创知识文章以及 XML Sitemap 索引入口。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '网站地图', url: '/sitemap/' },
+  ]}
+>
+  <div class="container" style="padding-top:28px;">
+    <nav class="breadcrumbs" aria-label="面包屑导航">
+      <a href="/">首页</a><span>/</span><span>网站地图</span>
+    </nav>
+
+    <div class="glass-panel" style="padding:28px;margin-bottom:32px;">
+      <span class="atlas-eyebrow"><span class="atlas-dot"></span> SITEMAP // 全站目录</span>
+      <h1 style="margin:12px 0 10px;">2026-2027机场清单 网站地图</h1>
+      <p style="margin:0 0 16px;color:var(--text-muted);">
+        以下为全站所有可收录页面的完整索引；面向搜索引擎的标准 XML 地图入口：
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/sitemap-index.xml" class="btn btn-primary btn-sm">XML Sitemap Index（sitemap-index.xml）</a>
+        <a href="/sitemap-0.xml" class="btn btn-secondary btn-sm">XML 子地图（sitemap-0.xml）</a>
+        <a href="/sitemap.xml" class="btn btn-secondary btn-sm">标准汇总（sitemap.xml）</a>
+        <a href="/rss.xml" class="btn btn-secondary btn-sm">RSS 订阅（rss.xml）</a>
+      </div>
+    </div>
+
+    <div class="sm-grid">
+      <section class="surface-card sm-box">
+        <h2>核心专题与服务页面</h2>
+        <ul>
+          <li><a href="/">首页（2026-2027机场清单）</a></li>
+          {FOOTER_NAV.core.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+          {FOOTER_NAV.knowledge.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="surface-card sm-box">
+        <h2>12 家机场品牌档案</h2>
+        <ul>
+          {BRANDS.map((b) => (
+            <li>
+              <a href={`/brands/${b.slug}/`}>{b.code} {b.name}（{b.englishName}）</a>
+            </li>
+          ))}
+        </ul>
+        <h2 style="margin-top:24px;">站点合规与评测标准</h2>
+        <ul>
+          {FOOTER_NAV.legal.filter((l) => l.href !== '/sitemap/').map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="surface-card sm-box sm-articles">
+        <h2>全部原创知识文章（{sortedArticles.length} 篇）</h2>
+        <ul class="sm-article-list">
+          {sortedArticles.map((a) => (
+            <li>
+              <a href={`/articles/${a.id}/`}>{a.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .sm-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  @media (min-width: 900px) {
+    .sm-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sm-articles {
+      grid-column: span 2;
+    }
+  }
+  .sm-box {
+    padding: 24px;
+  }
+  .sm-box h2 {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+  }
+  .sm-box ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    font-size: 0.92rem;
+  }
+  @media (min-width: 768px) {
+    .sm-article-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 24px;
+    }
+  }
+</style>

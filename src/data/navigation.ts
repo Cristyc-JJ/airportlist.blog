@@ -56,6 +56,6 @@ export const FOOTER_NAV = {
     { label: '免责声明', href: '/disclaimer/' },
     { label: '内容纠错', href: '/correction/' },
     { label: '更新记录', href: '/changelog/' },
-    { label: 'Sitemap', href: '/sitemap-index.xml' },
+    { label: '网站地图', href: '/sitemap/' },
   ],
 };
