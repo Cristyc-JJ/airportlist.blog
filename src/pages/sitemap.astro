@@ -27,11 +27,28 @@ const sortedArticles = [...articles].sort((a, b) => b.data.updatedAt.localeCompa
       <p style="margin:0 0 16px;color:var(--text-muted);">
         以下为全站所有可收录页面的完整索引；面向搜索引擎的标准 XML 地图入口：
       </p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
         <a href="/sitemap-index.xml" class="btn btn-primary btn-sm">XML Sitemap Index（sitemap-index.xml）</a>
         <a href="/sitemap-0.xml" class="btn btn-secondary btn-sm">XML 子地图（sitemap-0.xml）</a>
         <a href="/sitemap.xml" class="btn btn-secondary btn-sm">标准汇总（sitemap.xml）</a>
         <a href="/rss.xml" class="btn btn-secondary btn-sm">RSS 订阅（rss.xml）</a>
+      </div>
+
+      <div class="bing-copy-box">
+        <div class="bing-copy-head">
+          <strong>Bing / Google 站长平台提交地址（一键复制）</strong>
+          <button type="button" class="btn btn-primary btn-sm" id="copyBingSitemapBtn">复制主地图地址</button>
+        </div>
+        <input
+          type="text"
+          readonly
+          id="bingSitemapInput"
+          value="https://airportlist.blog/sitemap.xml"
+          aria-label="Bing 网站地图提交地址"
+        />
+        <p class="bing-copy-tip" id="bingCopyTip">
+          提示：Bing 站长工具「网站地图 → 提交网站地图」推荐填写 <code>https://airportlist.blog/sitemap.xml</code> 或 <code>https://airportlist.blog/sitemap-index.xml</code>。
+        </p>
       </div>
     </div>
 
@@ -114,4 +131,49 @@ const sortedArticles = [...articles].sort((a, b) => b.data.updatedAt.localeCompa
       gap: 8px 24px;
     }
   }
+  .bing-copy-box {
+    background: var(--bg-glacier);
+    border: 1px solid rgba(57, 140, 255, 0.22);
+    border-radius: 14px;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .bing-copy-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .bing-copy-box input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(57, 140, 255, 0.22);
+    background: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--text-heading);
+  }
+  .bing-copy-tip {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
 </style>
+
+<script>
+  const copyBtn = document.getElementById('copyBingSitemapBtn');
+  const input = document.getElementById('bingSitemapInput') as HTMLInputElement | null;
+  const tip = document.getElementById('bingCopyTip');
+  copyBtn?.addEventListener('click', async () => {
+    if (!input) return;
+    try {
+      await navigator.clipboard.writeText(input.value);
+      if (tip) tip.textContent = `已复制：${input.value}，可直接粘贴到 Bing Webmaster Tools。`;
+    } catch {
+      input.select();
+    }
+  });
+</script>
