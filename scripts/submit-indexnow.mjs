@@ -9,7 +9,7 @@ import path from 'node:path';
 const HOST = 'airportlist.blog';
 const KEY = '068a3263ae3a4d58a72f2391ebfba2fd';
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
-const ENDPOINT = 'https://api.indexnow.org/indexnow';
+const ENDPOINT = 'https://www.bing.com/indexnow';
 
 function extractUrlsFromSitemap(sitemapPath) {
   if (!fs.existsSync(sitemapPath)) return [];
