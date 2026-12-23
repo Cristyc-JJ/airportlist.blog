@@ -144,7 +144,7 @@ $$\text{真实每 GB 成本} = \frac{\text{折后实付价格}}{\text{可用总�
 
 ### 1. Windows / macOS：Clash Verge Rev 5 步快速上手
 1. 从官方开源仓库下载安装 **Clash Verge Rev**，在「设置」中切换为简体中文。
-2. 登录 [边缘节点官方后台](https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9)，在仪表盘复制 **Clash 订阅链接**。
+2. 登录 [边缘节点官方后台](/go/edgenova/)，在仪表盘复制 **Clash 订阅链接**。
 3. 打开 Clash Verge Rev 左侧 **订阅（Profiles）**，粘贴链接并点击 **导入**，随后点击卡片激活该订阅，建议将自动更新间隔设为 `720` 分钟（12 小时）。
 4. 进入左侧 **代理（Proxies）**，顶部模式确认选择 **规则（Rule）**。
 5. 进入左侧 **设置（Settings）**，打开 **系统代理**（若需让 PowerShell / Git / Python / WSL 走代理，先安装「服务模式」再开启 **TUN 模式**）。
@@ -239,7 +239,7 @@ rules:
 综合线路架构、计费透明度、倍率规则、设备并发与跨平台兼容性，**边缘节点（EdgeNova）** 在 2026-2027 年的机场推荐体系中具备极强的综合均衡性：全线 IPLC 专线保证了晚高峰的基础下限，全系 1x 倍率消除了流量缩水焦虑，不限设备数降低了多端维护门槛，而 `¥22/月（码 xk808 约 ¥17.6）`、`¥89/年` 与 `¥168/200GB` 三种形态则覆盖了从主力到备用的完整周期。
 
 - **查看完整参数档案**：[边缘节点（EdgeNova）品牌档案页](/brands/edgenova/)
-- **前往官网核对实时套餐与注册**：[直达边缘节点官方注册入口 ↗](https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9)（优惠码：`xk808`）
+- **前往官网核对实时套餐与注册**：[直达边缘节点官方注册入口 ↗](/go/edgenova/)（优惠码：`xk808`）
 
 
 ---

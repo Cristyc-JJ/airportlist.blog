@@ -1,0 +1,88 @@
+---
+import { getBrandBySlug } from '@/data/brands';
+
+const brand = getBrandBySlug('edgenova');
+const urls = brand?.registerUrls ?? [
+  'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>正在前往边缘节点官方入口…</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        background: #070b14;
+        color: #e6edf7;
+      }
+      .card {
+        max-width: 460px;
+        width: 100%;
+        padding: 28px 24px;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.15rem;
+      }
+      p {
+        margin: 0 0 18px;
+        color: #94a3b8;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+      .links {
+        display: grid;
+        gap: 10px;
+      }
+      a {
+        display: block;
+        padding: 10px 14px;
+        border-radius: 10px;
+        color: #e6edf7;
+        text-decoration: none;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        font-size: 0.9rem;
+      }
+      a:hover {
+        background: rgba(56, 189, 248, 0.24);
+      }
+    </style>
+    <script is:inline define:vars={{ urls }}>
+      (function () {
+        if (!Array.isArray(urls) || urls.length === 0) return;
+        var target = urls[Math.floor(Math.random() * urls.length)];
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="card">
+      <h1>正在为你随机跳转至边缘节点官方入口…</h1>
+      <p>如果浏览器未自动跳转，请点击下方任意官方备用入口：</p>
+      <div class="links">
+        {urls.map((url, idx) => (
+          <a href={url} rel="noopener noreferrer nofollow">
+            备用入口 {idx + 1} ↗
+          </a>
+        ))}
+      </div>
+    </main>
+  </body>
+</html>

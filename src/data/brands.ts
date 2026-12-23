@@ -26,6 +26,7 @@ export interface Brand {
   englishName: string;
   logo: string;
   registerUrl: string;
+  registerUrls?: string[];
   isFeatured: boolean;
   tagline: string;
   positioning: string;
@@ -70,7 +71,12 @@ export const BRANDS: Brand[] = [
     name: '边缘节点',
     englishName: 'EdgeNova',
     logo: '/images/brands/edgenova.webp',
-    registerUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registerUrl: '/go/edgenova/',
+    registerUrls: [
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
     isFeatured: true,
     tagline: '全站唯一主推 · 全线 IPLC 专线 · 1x 透明倍率 · 不限同时在线设备',
     positioning: '全线 IPLC 专线主力型机场',
